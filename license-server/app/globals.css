@@ -171,3 +171,14 @@ textarea { resize: vertical; }
   .big-key { font-size: 1.05rem; }
   .nowrap { white-space: normal; word-break: break-all; }
 }
+
+/* shop logins */
+.check { display: flex; align-items: flex-start; gap: 8px; font-size: 0.92rem; cursor: pointer; }
+.check input { width: auto; min-height: 0; margin: 3px 0 0; flex: none; }
+.login-box { margin-top: 12px; padding: 14px; background: #f1f4fb; border-radius: 8px; }
+.temp-pass { font-size: 1.7rem; font-weight: 700; letter-spacing: 0.06em; }
+.shop-block + .shop-block { margin-top: 16px; }
+.badge.ev-login_change, .badge.waiting { background: #e7edfc; color: var(--primary); }
+.badge.ev-login_change_applied, .badge.applied { background: var(--green-bg); color: var(--green); }
+.badge.ev-login_change_failed, .badge.failed { background: var(--red-bg); color: var(--danger); }
+.badge.ev-login_change_cancelled, .badge.cancelled, .badge.expired-change { background: var(--amber-bg); color: var(--amber); }

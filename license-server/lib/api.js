@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { unixNow } from './crypto.js';
 
-export const MAX_BODY_BYTES = 10 * 1024;
+export const MAX_BODY_BYTES = 32 * 1024; // validate carries the shop logins list
 
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -55,10 +55,10 @@ export function clientIp(req) {
 /** Read a JSON object body, enforcing the 10KB limit. Throws ApiError(BAD_REQUEST). */
 export async function readJsonBody(req) {
   const len = Number(req.headers.get('content-length') || 0);
-  if (len > MAX_BODY_BYTES) throw new ApiError('BAD_REQUEST', 'Request body too large (max 10KB).');
+  if (len > MAX_BODY_BYTES) throw new ApiError('BAD_REQUEST', 'Request body too large (max 32KB).');
   const text = await req.text();
   if (Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) {
-    throw new ApiError('BAD_REQUEST', 'Request body too large (max 10KB).');
+    throw new ApiError('BAD_REQUEST', 'Request body too large (max 32KB).');
   }
   let body;
   try {

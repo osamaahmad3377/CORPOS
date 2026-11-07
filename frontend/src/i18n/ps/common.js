@@ -149,4 +149,9 @@ export default {
   'You saved Rs {amount}': 'تاسو Rs {amount} وسپمول',
   'Points used': 'کارول شوي ټکي',
   'Points earned': 'ګټل شوي ټکي',
+  "Choose your own password": "خپل پټنوم پخپله وټاکئ",
+  "You signed in with a temporary password given by support. Choose your own password now — only you will know it.": "تاسو د CorePOS ملاتړ له لوري ورکړل شوي لنډمهاله پټنوم سره داخل شوي یاست. اوس خپل پټنوم پخپله وټاکئ — یوازې تاسو به یې پوهېږئ.",
+  "Temporary password (the one you just used)": "لنډمهاله پټنوم (هغه چې اوس مو وکاراوه)",
+  "Save my password": "زما پټنوم خوندي کړئ",
+  "Your password is saved.": "ستاسو پټنوم خوندي شو.",
 };

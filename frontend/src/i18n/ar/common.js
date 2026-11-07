@@ -149,4 +149,9 @@ export default {
   'You saved Rs {amount}': 'وفّرت Rs {amount}',
   'Points used': 'النقاط المستخدمة',
   'Points earned': 'النقاط المكتسبة',
+  "Choose your own password": "اختر كلمة مرورك بنفسك",
+  "You signed in with a temporary password given by support. Choose your own password now — only you will know it.": "سجّلت الدخول بكلمة مرور مؤقتة من دعم CorePOS. اختر الآن كلمة مرورك بنفسك — لن يعرفها غيرك.",
+  "Temporary password (the one you just used)": "كلمة المرور المؤقتة (التي استخدمتها للتو)",
+  "Save my password": "حفظ كلمة المرور",
+  "Your password is saved.": "تم حفظ كلمة المرور.",
 };

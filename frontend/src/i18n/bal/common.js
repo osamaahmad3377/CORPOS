@@ -149,4 +149,9 @@ export default {
   'You saved Rs {amount}': 'شما Rs {amount} بچت کتگ',
   'Points used': 'کارمرز بوتگیں پوائنٹ',
   'Points earned': 'رستگیں پوائنٹ',
+  "Choose your own password": "وتی پاس ورڈ وت گچین کن",
+  "You signed in with a temporary password given by support. Choose your own password now — only you will know it.": "شما CorePOS سپورٹءِ دیگتگیں عارضی پاس ورڈءَ گوں در آتکیت۔ نوں وتی پاس ورڈ وت گچین کن — بس شمارا زانگ بیت۔",
+  "Temporary password (the one you just used)": "عارضی پاس ورڈ (ہما کہ نوں کارمرز کتگ)",
+  "Save my password": "منی پاس ورڈا سمبال",
+  "Your password is saved.": "شمئی پاس ورڈ سمبال بوت۔",
 };

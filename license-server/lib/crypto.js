@@ -77,3 +77,52 @@ export function buildLicensePayload(lic, machineId) {
     expires_at: expiresAt,
   };
 }
+
+// ---------- shop login changes ----------
+
+// Login changes are signed over a prefixed message, so a login change can
+// never be passed off as a license token (or the other way round).
+export const LOGIN_CHANGE_CONTEXT = 'corepos-login-change\n';
+
+export function signLoginChange(payloadObject) {
+  const payloadJson = JSON.stringify(payloadObject);
+  const signature = crypto.sign(null, Buffer.from(LOGIN_CHANGE_CONTEXT + payloadJson, 'utf8'), getPrivateKey());
+  return Buffer.from(payloadJson, 'utf8').toString('base64url') + '.' + signature.toString('base64url');
+}
+
+// A new password waiting to be delivered is stored encrypted (AES-256-GCM,
+// key derived from the private key — no extra secret to manage) and wiped
+// once the change is applied, fails, is cancelled or expires.
+function secretKey() {
+  const b64 = process.env.LICENSE_PRIVATE_KEY;
+  if (!b64) throw new Error('LICENSE_PRIVATE_KEY is not set');
+  return crypto.createHash('sha256').update('corepos-login-secret:' + b64.trim()).digest();
+}
+
+export function sealSecret(text) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', secretKey(), iv);
+  const data = Buffer.concat([cipher.update(String(text), 'utf8'), cipher.final()]);
+  return [iv, cipher.getAuthTag(), data].map((b) => b.toString('base64url')).join('.');
+}
+
+export function openSecret(sealed) {
+  if (!sealed) return null;
+  const [iv, tag, data] = String(sealed).split('.').map((s) => Buffer.from(s, 'base64url'));
+  const decipher = crypto.createDecipheriv('aes-256-gcm', secretKey(), iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+}
+
+/** Temporary password the POS accepts: upper + lower + digits, easy to read out (e.g. "Kq7m-Vx42"). */
+export function generateTempPassword() {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghijkmnpqrstuvwxyz';
+  const digit = '23456789';
+  const all = upper + lower + digit;
+  const pick = (set) => set[crypto.randomInt(set.length)];
+  for (;;) {
+    const s = Array.from({ length: 8 }, () => pick(all)).join('');
+    if (/[A-Z]/.test(s) && /[a-z]/.test(s) && /\d/.test(s)) return `${s.slice(0, 4)}-${s.slice(4)}`;
+  }
+}

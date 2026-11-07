@@ -149,4 +149,9 @@ export default {
   'You saved Rs {amount}': 'شما Rs {amount} صرفه‌جویی کردید',
   'Points used': 'امتیاز استفاده‌شده',
   'Points earned': 'امتیاز به‌دست‌آمده',
+  "Choose your own password": "رمز عبور خودتان را انتخاب کنید",
+  "You signed in with a temporary password given by support. Choose your own password now — only you will know it.": "شما با یک رمز عبور موقت از پشتیبانی CorePOS وارد شده‌اید. اکنون رمز عبور خودتان را انتخاب کنید — فقط خودتان آن را می‌دانید.",
+  "Temporary password (the one you just used)": "رمز عبور موقت (همان که اکنون استفاده کردید)",
+  "Save my password": "ذخیره رمز عبور من",
+  "Your password is saved.": "رمز عبور شما ذخیره شد.",
 };

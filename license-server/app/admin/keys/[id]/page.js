@@ -3,6 +3,7 @@ import { requireAdminPage, getKeyDetail, displayTimeZone } from '@/lib/admin.js'
 import { fmtDate, fmtDateTime, dateInputValue, effectiveStatus } from '@/lib/format.js';
 import AdminHeader from '../../AdminHeader.js';
 import KeyDetail from './KeyDetail.js';
+import { listLoginChanges } from '@/lib/logins.js';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Key - CorePOS Licenses' };
@@ -13,6 +14,7 @@ export default async function KeyPage({ params }) {
   const detail = await getKeyDetail(id);
   if (!detail) notFound();
   const { key: k, activations, audit } = detail;
+  const loginChanges = await listLoginChanges(k.id);
 
   // Pass plain, pre-formatted data to the client component.
   const key = {
@@ -45,6 +47,15 @@ export default async function KeyPage({ params }) {
     last_ip: a.last_ip || '',
     active: !a.deactivated_at,
     deactivated_at: fmtDateTime(a.deactivated_at),
+    shops: Array.isArray(a.shops) ? a.shops : null,
+    shops_at: a.shops_at ? fmtDateTime(a.shops_at) : '',
+  }));
+  const changes = loginChanges.map((c) => ({
+    ...c,
+    created_at: fmtDateTime(c.created_at),
+    finished_at: c.finished_at ? fmtDateTime(c.finished_at) : '',
+    delivered_at: c.delivered_at ? fmtDateTime(c.delivered_at) : '',
+    expires_at: fmtDateTime(c.expires_at),
   }));
   const log = audit.map((e) => ({
     id: e.id,
@@ -62,6 +73,7 @@ export default async function KeyPage({ params }) {
           licenseKey={key}
           activations={acts}
           audit={log}
+          loginChanges={changes}
           timeZone={displayTimeZone()}
           downloadUrl={process.env.DOWNLOAD_URL || ''}
           expiresShort={k.expires_at ? fmtDate(k.expires_at) : ''}

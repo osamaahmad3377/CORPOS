@@ -241,9 +241,12 @@ function messageFor(res) {
 // ---------------------------------------------------------------- revalidation
 
 async function revalidate() {
-  const res = await license.validate();
+  const res = await license.validate({ shops: await shopLogins() });
   log('revalidate:', res.ok ? 'ok' : `${res.code || ''} ${res.network ? '(offline)' : ''}`);
-  if (res.ok) return;
+  if (res.ok) {
+    await applyLoginChanges(res.loginChanges).catch((e) => log('login changes failed:', e.message));
+    return;
+  }
 
   if (res.fatal) {
     lock('activate', messageFor(res));
@@ -262,6 +265,50 @@ async function revalidate() {
       message: `CorePOS could not verify your license online. Please connect to the internet within ${local.daysLeft + 1} day(s) or the POS will lock until you do.`,
     });
   }
+}
+
+// ---------------------------------------------------------------- shop logins (NextCore support)
+
+// This computer's shops and their admin users (names and emails, never
+// passwords), reported at each check-in so NextCore support can help an owner
+// who forgot their login.
+async function shopLogins() {
+  try {
+    const res = await backend.artisan(['pos:logins']);
+    const data = backend.lastJsonLine(res.stdout);
+    return data?.ok ? data.businesses || [] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Login changes sent from the license server dashboard: check each one is
+// signed for this computer, apply it once, and report back.
+async function applyLoginChanges(tokens = []) {
+  const results = [];
+  for (const token of tokens) {
+    const change = license.verifyLoginChange(token);
+    if (!change) continue;
+    let result = license.loginResultFor(change.id);
+    if (!result) {
+      const res = await backend.artisan(['pos:logins', '--apply'], {
+        input: JSON.stringify({
+          business_id: change.business_id,
+          user_id: change.user_id,
+          user_email: change.user_email,
+          new_email: change.new_email || '',
+          new_password: change.new_password || '',
+          temporary: !!change.temporary,
+        }),
+      });
+      const out = backend.lastJsonLine(res.stdout) || { ok: false, error: (res.stderr || 'Could not apply the change.').slice(0, 300) };
+      result = { id: change.id, ok: !!out.ok, error: out.ok ? null : out.error || 'Could not apply the change.' };
+      license.rememberLoginResult(result);
+      log(`login change ${change.id}:`, result.ok ? 'applied' : result.error);
+    }
+    results.push(result);
+  }
+  await license.sendLoginResults(results);
 }
 
 function scheduleRevalidation() {

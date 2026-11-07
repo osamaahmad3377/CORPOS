@@ -129,7 +129,7 @@ class AuthController extends Controller
             ]);
         }
 
-        $user->update(['password' => Hash::make($validated['new_password'])]);
+        $user->update(['password' => Hash::make($validated['new_password']), 'must_change_password' => false]);
 
         // A changed password should immediately invalidate any other active
         // session — otherwise a token stolen before the change stays valid

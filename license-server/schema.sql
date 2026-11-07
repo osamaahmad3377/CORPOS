@@ -45,3 +45,31 @@ CREATE TABLE IF NOT EXISTS audit_log (
 CREATE INDEX IF NOT EXISTS audit_log_key_idx ON audit_log (license_key_id, created_at DESC);
 
 CREATE INDEX IF NOT EXISTS license_keys_created_idx ON license_keys (created_at DESC);
+
+-- Shop logins reported by each computer (business names + admin users,
+-- never passwords), and login changes sent from the dashboard.
+ALTER TABLE activations ADD COLUMN IF NOT EXISTS shops JSONB;
+ALTER TABLE activations ADD COLUMN IF NOT EXISTS shops_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS login_changes (
+  id              SERIAL PRIMARY KEY,
+  license_key_id  INTEGER NOT NULL REFERENCES license_keys(id) ON DELETE CASCADE,
+  activation_id   INTEGER NOT NULL REFERENCES activations(id) ON DELETE CASCADE,
+  business_id     INTEGER NOT NULL,
+  business_name   TEXT,
+  user_id         INTEGER NOT NULL,
+  user_name       TEXT,
+  user_email      TEXT NOT NULL,
+  new_email       TEXT,
+  password_enc    TEXT,            -- AES-GCM; wiped once applied / failed / cancelled
+  temporary       BOOLEAN NOT NULL DEFAULT false,
+  password_kind   TEXT NOT NULL DEFAULT 'none' CHECK (password_kind IN ('none', 'temporary', 'set')),
+  status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'applied', 'failed', 'cancelled')),
+  error           TEXT,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at      TIMESTAMPTZ NOT NULL,
+  delivered_at    TIMESTAMPTZ,
+  finished_at     TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS login_changes_key_idx ON login_changes (license_key_id, created_at DESC);

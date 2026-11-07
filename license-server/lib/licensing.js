@@ -2,6 +2,7 @@ import { query } from './db.js';
 import { audit } from './audit.js';
 import { ApiError } from './api.js';
 import { normalizeKey, buildLicensePayload, signLicense } from './crypto.js';
+import { saveShops, recordResults, pendingChanges } from './logins.js';
 
 const MACHINE_ID_RE = /^[A-Za-z0-9-]{8,128}$/;
 
@@ -113,7 +114,24 @@ export async function validate(req) {
     await failAndThrow(lic, 'validate', 'NOT_ACTIVATED', 'This computer is not activated for this product key. Please activate it again.', req);
   }
   // Successful validations only update last_seen_at (not logged, to avoid audit bloat).
-  return signLicense(buildLicensePayload(lic, req.machineId));
+  // Shop logins: store what the computer reported, take its results, and
+  // hand it any login changes waiting from the dashboard.
+  const activationId = rows[0].id;
+  await saveShops(activationId, req.shops);
+  if (req.results?.length) await recordResults(lic, activationId, req.results, req.ip);
+  const loginChanges = await pendingChanges(lic, activationId, req.machineId);
+  return { token: signLicense(buildLicensePayload(lic, req.machineId)), loginChanges };
+}
+
+/** The computer reports right away whether it applied the login changes. */
+export async function loginResults(req) {
+  const lic = (await query(`SELECT * FROM license_keys WHERE key = $1`, [req.key]))[0];
+  if (!lic) throw new ApiError('INVALID_KEY', 'This product key was not found.');
+  const act = (
+    await query(`SELECT id FROM activations WHERE license_key_id = $1 AND machine_id = $2 AND deactivated_at IS NULL`, [lic.id, req.machineId])
+  )[0];
+  if (!act) throw new ApiError('NOT_ACTIVATED', 'This computer is not activated for this product key.');
+  await recordResults(lic, act.id, req.results || [], req.ip);
 }
 
 export async function deactivate(req) {

@@ -6,10 +6,11 @@ import KeyFields from '../../KeyFields.js';
 import CopyButton from '../../CopyButton.js';
 import StatusBadge from '../../StatusBadge.js';
 import { adminFetch } from '../../api.js';
+import ShopLogins from './ShopLogins.js';
 
 const EDITABLE = ['shop_name', 'owner_name', 'phone', 'city', 'plan', 'max_activations', 'lease_days', 'expires_at', 'notes'];
 
-export default function KeyDetail({ licenseKey: k, activations, audit, timeZone, downloadUrl }) {
+export default function KeyDetail({ licenseKey: k, activations, audit, loginChanges = [], timeZone, downloadUrl }) {
   const router = useRouter();
   const initial = Object.fromEntries(EDITABLE.map((f) => [f, k[f]]));
   const [values, setValues] = useState(initial);
@@ -173,6 +174,8 @@ export default function KeyDetail({ licenseKey: k, activations, audit, timeZone,
           </div>
         )}
       </div>
+
+      <ShopLogins keyId={k.id} activations={activations} changes={loginChanges} />
 
       <form className="card" onSubmit={save}>
         <h2>Details</h2>

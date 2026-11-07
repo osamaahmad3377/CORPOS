@@ -13,6 +13,7 @@ import { LANGUAGES, fontVar } from '../lib/languages';
 import { cx } from './ui';
 import { NextcoreLogo } from './Brand';
 import BusinessSwitcher from './BusinessSwitcher';
+import MustChangePassword from './MustChangePassword';
 
 // Menu. Labels are plain words a first-time shopkeeper understands.
 export function navSections(shop) {
@@ -334,6 +335,7 @@ export default function Layout() {
 
   return (
     <div className="app-canvas flex h-full">
+      {user?.must_change_password && <MustChangePassword />}
       <aside className="app-sidebar hidden w-64 shrink-0 border-e border-[var(--sb-line)] bg-[color-mix(in_srgb,var(--sb-bg)_90%,transparent)] backdrop-blur-2xl xl:block"><Sidebar /></aside>
 
       {open && (

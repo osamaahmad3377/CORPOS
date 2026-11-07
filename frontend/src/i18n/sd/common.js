@@ -149,4 +149,9 @@ export default {
   'You saved Rs {amount}': 'توهان Rs {amount} بچايا',
   'Points used': 'استعمال ٿيل پوائنٽس',
   'Points earned': 'مليل پوائنٽس',
+  "Choose your own password": "پنهنجو پاس ورڊ پاڻ چونڊيو",
+  "You signed in with a temporary password given by support. Choose your own password now — only you will know it.": "توهان CorePOS سپورٽ جي ڏنل عارضي پاس ورڊ سان داخل ٿيا آهيو. هاڻي پنهنجو پاس ورڊ پاڻ چونڊيو — رڳو توهان کي خبر هوندي.",
+  "Temporary password (the one you just used)": "عارضي پاس ورڊ (جيڪو هينئر استعمال ڪيو)",
+  "Save my password": "منهنجو پاس ورڊ محفوظ ڪريو",
+  "Your password is saved.": "توهان جو پاس ورڊ محفوظ ٿي ويو.",
 };

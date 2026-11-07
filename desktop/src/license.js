@@ -76,13 +76,19 @@ function publicKeyFromRaw(rawB64) {
   });
 }
 
+// Login changes from NextCore support are signed over this prefix + payload
+// (the server's signLoginChange); licenses over the payload alone. So one can
+// never be passed off as the other.
+const LOGIN_CHANGE_CONTEXT = 'corepos-login-change\n';
+
 // Returns the payload if the signature is valid, otherwise null.
-function verifyToken(token, publicKeyRawB64) {
+function verifyToken(token, publicKeyRawB64, context = '') {
   if (typeof token !== 'string' || !token.includes('.')) return null;
   const [p, s] = token.split('.');
   try {
     const payloadBytes = b64urlDecode(p);
-    const ok = crypto.verify(null, payloadBytes, publicKeyFromRaw(publicKeyRawB64), b64urlDecode(s));
+    const signed = context ? Buffer.concat([Buffer.from(context, 'utf8'), payloadBytes]) : payloadBytes;
+    const ok = crypto.verify(null, signed, publicKeyFromRaw(publicKeyRawB64), b64urlDecode(s));
     if (!ok) return null;
     const payload = JSON.parse(payloadBytes.toString('utf8'));
     return payload && payload.v === 1 ? payload : null;
@@ -132,7 +138,7 @@ class LicenseManager {
     if (!stored || !stored.token) return { status: 'missing' };
 
     const payload = verifyToken(stored.token, this.publicKey);
-    if (!payload || payload.machine_id !== this.machineId || payload.key !== stored.key) {
+    if (!payload || payload.machine_id !== this.machineId || payload.key !== stored.key || typeof payload.lease_until !== 'number') {
       return { status: 'invalid' };
     }
 
@@ -177,11 +183,12 @@ class LicenseManager {
 
   acceptToken(key, token, serverTime) {
     const payload = verifyToken(token, this.publicKey);
-    if (!payload || payload.machine_id !== this.machineId || payload.key !== key) {
+    if (!payload || payload.machine_id !== this.machineId || payload.key !== key || typeof payload.lease_until !== 'number') {
       return { ok: false, code: 'BAD_TOKEN', message: 'The license server returned an invalid license. Please contact support.' };
     }
     const stored = this.read() || {};
     this.write({
+      ...stored,
       key,
       token,
       max_seen: Math.max(stored.max_seen || 0, serverTime || 0, this.nowSec()),
@@ -205,24 +212,73 @@ class LicenseManager {
     return this.acceptToken(key, res.license, res.server_time);
   }
 
-  // Online re-check. Returns { ok, fatal, network, code, message }.
-  async validate() {
+  // Online re-check. Returns { ok, fatal, network, code, message, loginChanges }.
+  // shops: this computer's shops and admin users, for NextCore support.
+  async validate({ shops } = {}) {
     const stored = this.read();
     if (!stored || !stored.key) return { ok: false, fatal: true, code: 'MISSING' };
 
+    const unsent = stored.login_unsent || [];
     const res = await this.call('validate', {
       key: stored.key,
       machine_id: this.machineId,
       app_version: this.appVersion,
+      ...(shops ? { shops } : {}),
+      ...(unsent.length ? { login_results: unsent } : {}),
     });
 
-    if (res.ok) return { ...this.acceptToken(stored.key, res.license, res.server_time), fatal: false };
+    if (res.ok) {
+      if (unsent.length) this.update({ login_unsent: [] });
+      return { ...this.acceptToken(stored.key, res.license, res.server_time), fatal: false, loginChanges: Array.isArray(res.login_changes) ? res.login_changes : [] };
+    }
 
     if (!res.network && FATAL_CODES.has(res.code)) {
       this.clear();
       return { ...res, fatal: true };
     }
     return { ...res, fatal: false };
+  }
+
+  update(fields) {
+    const stored = this.read();
+    if (stored) this.write({ ...stored, ...fields });
+  }
+
+  // ------------------------------------------------------------ login changes
+  // A login change from NextCore support (new password / temporary password /
+  // new email for a shop user). Signed over a prefixed message, so it can't
+  // be confused with a license token. Returns the payload or null.
+  verifyLoginChange(token) {
+    const payload = verifyToken(token, this.publicKey, LOGIN_CHANGE_CONTEXT);
+    const stored = this.read();
+    if (!payload || payload.type !== 'login_change' || !Number.isInteger(payload.id)) return null;
+    if (payload.machine_id !== this.machineId || !stored || payload.key !== stored.key) return null;
+    if (!payload.expires_at || this.nowSec() >= payload.expires_at) return null;
+    return payload;
+  }
+
+  // The result of a change already applied here (so a change delivered again
+  // is never applied twice), or null.
+  loginResultFor(id) {
+    return (this.read()?.login_done || []).find((r) => r.id === id) || null;
+  }
+
+  rememberLoginResult(result) {
+    const stored = this.read() || {};
+    const done = [...(stored.login_done || []).filter((r) => r.id !== result.id), result].slice(-50);
+    this.write({ ...stored, login_done: done });
+  }
+
+  // Tell the server right away; whatever can't be sent goes with the next check-in.
+  async sendLoginResults(results) {
+    if (!results.length) return;
+    const stored = this.read();
+    if (!stored?.key) return;
+    const res = await this.call('login-results', { key: stored.key, machine_id: this.machineId, results });
+    if (!res.ok) {
+      const unsent = [...(this.read()?.login_unsent || []).filter((r) => !results.some((x) => x.id === r.id)), ...results].slice(-50);
+      this.update({ login_unsent: unsent });
+    }
   }
 
   async deactivate() {
@@ -234,4 +290,4 @@ class LicenseManager {
   }
 }
 
-module.exports = { LicenseManager, getMachineId, verifyToken, normalizeKey, isWellFormedKey, FATAL_CODES };
+module.exports = { LicenseManager, getMachineId, verifyToken, normalizeKey, isWellFormedKey, FATAL_CODES, LOGIN_CHANGE_CONTEXT };
