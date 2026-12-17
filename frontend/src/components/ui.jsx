@@ -141,7 +141,7 @@ export function PageHeader({ title, subtitle, actions }) {
         <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.025em] text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-slate-500">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div data-page-actions className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

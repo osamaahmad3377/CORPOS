@@ -198,6 +198,7 @@ const lineFrom = (v, extra = {}) => ({
   qty: '1',
   cost: v.purchase_price !== undefined && v.purchase_price !== null ? String(Number(v.purchase_price)) : '',
   trackSerial: !!(v.track_serial ?? extra.track_serial),
+  trackStock: (v.track_stock ?? extra.track_stock) !== false,
   trackExpiry: !!(v.track_expiry ?? extra.track_expiry),
   serials: '',
   batch_no: '',
@@ -391,6 +392,9 @@ function NewPurchase() {
                         <Td>
                           <div className="min-w-36 text-base font-medium text-slate-900">{l.name}{l.label && <span className="font-normal text-slate-500"> · {l.label}</span>}</div>
                           <div className="text-xs text-slate-500">{t('In stock now')}: <span className="num">{qty(l.stock)}</span> {unit}</div>
+                          {!l.trackStock && (
+                            <div className="mt-1 max-w-xs text-xs font-medium text-amber-700">{t('"Count stock" is off for this item, so its stock will not go up. Turn it on in Items & stock.')}</div>
+                          )}
                           {l.trackSerial && (
                             <Field label={t('Serial / IMEI numbers ({n})', { n: serialList(l.serials).length })} className="mt-2">
                               <Textarea rows={2} dir="ltr" className="min-w-48 font-mono text-sm" placeholder={t('Scan each piece — one per line')} value={l.serials} onChange={(e) => setLine(l.variant_id, 'serials', e.target.value)} />
@@ -459,7 +463,7 @@ function NewPurchase() {
               <Field label={t('Note (optional)')}><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Delivery details, cheque no., etc.')} /></Field>
               {shop.taxEnabled && <p className="text-sm text-slate-500">{t('Write buying prices including any {tax} you paid on this bill.', { tax: shop.taxLabel })}</p>}
               {tried && problems.length > 0 && <ErrorBox error={{ message: problems[0] }} />}
-              <Button size="lg" className="w-full" loading={save.isPending} onClick={submit} disabled={!lines.length}>{t('Save — add to stock')}</Button>
+              <Button size="lg" className="w-full" loading={save.isPending} data-shortcut="save" onClick={submit} disabled={!lines.length}>{t('Save — add to stock')}</Button>
             </div>
           </Step>
         </div>
@@ -473,7 +477,7 @@ function NewPurchase() {
         onSaved={(product) => {
           const vs = product?.variants || [];
           const v = vs.find((x) => x.barcode === addingProduct) || vs[0];
-          if (v) addVariant(v, { name: product.name, unit: product.unit, track_serial: product.track_serial, track_expiry: product.track_expiry });
+          if (v) addVariant(v, { name: product.name, unit: product.unit, track_serial: product.track_serial, track_stock: product.track_stock, track_expiry: product.track_expiry });
           setTimeout(() => finder.current?.focus(), 100);
         }}
       />

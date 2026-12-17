@@ -14,6 +14,7 @@ import { cx } from './ui';
 import { NextcoreLogo } from './Brand';
 import BusinessSwitcher from './BusinessSwitcher';
 import MustChangePassword from './MustChangePassword';
+import Shortcuts from './Shortcuts';
 
 // Menu. Labels are plain words a first-time shopkeeper understands.
 export function navSections(shop) {
@@ -331,6 +332,7 @@ export default function Layout() {
   const { t } = useLang();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const shop = useShop();
   const [open, setOpen] = useState(false);
 
   return (
@@ -387,6 +389,7 @@ export default function Layout() {
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>
+        <Shortcuts sections={navSections(shop)} />
       </div>
     </div>
   );

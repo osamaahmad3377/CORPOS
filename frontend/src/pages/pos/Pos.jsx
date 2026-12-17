@@ -455,15 +455,14 @@ export default function Pos() {
   };
 
   // ------------------------------------------------------------ keyboard
+  // The other keys (F4, F6…) are data-shortcut on their buttons: components/Shortcuts.jsx
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'F2') { e.preventDefault(); focusScan(); }
-      if (e.key === 'F4') { e.preventDefault(); hold(); }
-      if (e.key === 'F8') { e.preventDefault(); if (cart.length && !cartError && !blocked) setPaying(true); }
+      if (e.key === 'F2' && !document.querySelector('[data-modal-open="true"]')) { e.preventDefault(); focusScan(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [focusScan]);
 
   useEffect(() => { focusScan(); }, [focusScan]);
 
@@ -714,11 +713,11 @@ export default function Pos() {
           <div className="grid grid-cols-3 gap-2 pt-1">
             {restaurant
               ? <Button variant="secondary" icon={ChefHat} disabled={!cart.length || busy || !!cartError || blocked} onClick={hold}>{t('Kitchen')}</Button>
-              : <Button variant="secondary" icon={PauseCircle} disabled={!cart.length || busy} onClick={hold}>{t('Save for later')}</Button>}
-            <Button variant="secondary" icon={PlayCircle} onClick={() => setResuming(true)}>{restaurant ? t('Open orders') : t('Saved bills')}</Button>
-            <Button variant="ghost" icon={X} disabled={!cart.length} onClick={clearSale}>{t('Clear')}</Button>
+              : <Button variant="secondary" icon={PauseCircle} data-shortcut="F4" disabled={!cart.length || busy} onClick={hold}>{t('Save for later')}</Button>}
+            <Button variant="secondary" icon={PlayCircle} data-shortcut="F6" onClick={() => setResuming(true)}>{restaurant ? t('Open orders') : t('Saved bills')}</Button>
+            <Button variant="ghost" icon={X} data-shortcut="F9" data-shortcut-confirm={t('Clear the bill')} disabled={!cart.length} onClick={clearSale}>{t('Clear')}</Button>
           </div>
-          <Button size="xl" variant="success" className="w-full" disabled={!cart.length || !!cartError || blocked || (previewEnabled && preview.isFetching && !pv)} onClick={() => setPaying(true)}>
+          <Button size="xl" variant="success" className="w-full" data-shortcut="F8" disabled={!cart.length || !!cartError || blocked || (previewEnabled && preview.isFetching && !pv)} onClick={() => setPaying(true)}>
             {t('Take payment')} <span className="num">{money(totals.total)}</span>
           </Button>
           {preview.error && <p className="text-sm text-red-600">{t(preview.error.message)}</p>}
@@ -920,7 +919,7 @@ function CustomerPicker({ value, onChange, canCreate }) {
   return (
     <>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setOpen(true)} className="flex h-12 flex-1 items-center justify-between rounded-xl border-2 border-slate-200 px-3 text-start text-base hover:bg-slate-50">
+        <button data-shortcut="F7" type="button" onClick={() => setOpen(true)} className="flex h-12 flex-1 items-center justify-between rounded-xl border-2 border-slate-200 px-3 text-start text-base hover:bg-slate-50">
           <span className={value ? 'font-semibold text-slate-900' : 'text-slate-500'}>{value ? `${value.name}${value.phone ? ` · ${value.phone}` : ''}` : t('Walk-in customer (tap to choose)')}</span>
           {value && <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); onChange(null); }} className="text-slate-400 hover:text-slate-600"><X className="size-5" /></span>}
         </button>

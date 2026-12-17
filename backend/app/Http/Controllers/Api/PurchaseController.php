@@ -126,6 +126,7 @@ class PurchaseController extends Controller
                 SerialService::receive($variant, SerialService::clean($item['serials'] ?? [], "items.{$i}.serials"), (float) $item['quantity'], "items.{$i}.serials", $purchase->id);
                 BatchService::receive($variant, (float) $item['quantity'], trim((string) ($item['batch_no'] ?? '')) ?: null, $item['expiry_date'] ?? null, (float) $item['unit_price'], $purchaseItem->id);
                 StockService::increment($variant, $item['quantity'], 'in', $user, $purchase, 'Purchase '.$purchase->po_number);
+                $this->updateBuyingPrice($variant, (float) $item['unit_price'], $purchase);
             }
 
             ActivityLogger::log($user, 'create', 'purchases', "Created purchase {$purchase->po_number}.");
@@ -178,6 +179,24 @@ class PurchaseController extends Controller
         });
 
         return new PurchaseResource($purchase->fresh(['supplier', 'creator', 'items.variant.product', 'returns.items', 'returns.processor']));
+    }
+
+    /**
+     * The item's buying price follows what was last paid for it. Free stock
+     * keeps the old price, and so does an older bill entered late.
+     */
+    private function updateBuyingPrice(ProductVariant $variant, float $price, Purchase $purchase): void
+    {
+        if ($price <= 0) {
+            return;
+        }
+        $newerExists = PurchaseItem::where('variant_id', $variant->id)
+            ->where('unit_price', '>', 0)
+            ->whereHas('purchase', fn ($q) => $q->whereDate('purchase_date', '>', $purchase->purchase_date))
+            ->exists();
+        if (! $newerExists) {
+            $variant->update(['purchase_price' => $price]);
+        }
     }
 
     private function nextPoNumber(): string
