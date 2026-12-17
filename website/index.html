@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CorePOS — Offline POS for Pakistani shops, restaurants & pharmacies</title>
+<meta name="description" content="CorePOS is a fast, offline point-of-sale for shops, restaurants, pharmacies and more in Pakistan. Bills, stock, udhaar, barcode & receipt printing, in Urdu. By NextCore.">
+<link rel="icon" href="assets/corepos-icon.png">
+<style>
+:root{
+  --brand:#1f9d55; --brand-dark:#15703c; --brand-soft:#e8f6ee; --ink:#0f1f17; --muted:#5a6b61;
+  --line:#dde7e0; --bg:#f6faf7; --card:#fff; --radius:22px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(246,250,247,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;letter-spacing:-.02em}
+.logo img{width:34px;height:34px;border-radius:9px}
+.links{display:flex;gap:26px;font-weight:500;color:var(--muted);font-size:.95rem}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:700;font-size:1rem;border:1px solid transparent;cursor:pointer;transition:.15s}
+.btn.primary{background:linear-gradient(180deg,#2bb468,var(--brand-dark));color:#fff;box-shadow:0 8px 22px -8px rgba(21,112,60,.7)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--brand)}
+/* hero */
+.hero{padding:76px 0 56px;background:radial-gradient(900px 420px at 80% -10%,#c9efd9 0,transparent 70%),radial-gradient(700px 360px at 0% 0,#e3f6ea 0,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.pill{display:inline-block;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+h1 em{font-style:normal;color:var(--brand)}
+.lead{font-size:1.15rem;color:var(--muted);margin:20px 0 28px;max-width:34em}
+.urdu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;direction:rtl;color:var(--brand-dark);font-size:1.15rem;margin-top:18px;line-height:2}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.ticks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;color:var(--muted);font-size:.93rem;font-weight:500}
+.ticks span::before{content:"✓ ";color:var(--brand);font-weight:800}
+/* mock */
+.mock{background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:0 30px 60px -30px rgba(15,60,35,.35);padding:18px}
+.mock-top{display:flex;gap:6px;margin-bottom:14px}
+.mock-top i{width:11px;height:11px;border-radius:50%;background:#d6e2da}
+.mock-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:.78rem;color:var(--muted)}
+.tile b{display:block;color:var(--ink);font-size:.95rem;margin-top:4px}
+.tile.on{background:linear-gradient(160deg,#35bf74,var(--brand-dark));color:#e4f8ec;border:0}.tile.on b{color:#fff}
+.bill{background:var(--bg);border:1px dashed #b9cbc0;border-radius:14px;padding:12px;font-size:.78rem}
+.bill div{display:flex;justify-content:space-between;padding:3px 0}
+.bill .tot{border-top:1px solid #b9cbc0;margin-top:6px;padding-top:8px;font-weight:800;font-size:.95rem}
+.bill .pay{margin-top:10px;text-align:center;background:var(--brand);color:#fff;border-radius:999px;padding:8px;font-weight:700}
+/* sections */
+section{padding:72px 0}
+.eyebrow{color:var(--brand);font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.025em;line-height:1.15;margin:10px 0 14px;font-weight:800}
+.sub{color:var(--muted);font-size:1.08rem;max-width:40em}
+.head{margin-bottom:38px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card .ic{width:46px;height:46px;border-radius:14px;background:var(--brand-soft);display:grid;place-items:center;font-size:1.4rem;margin-bottom:14px}
+.card h3{font-size:1.1rem;margin-bottom:6px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:.96rem}
+.band{background:#0f2a1c;color:#e8f6ee;border-radius:32px;padding:44px}
+.band h2{color:#fff}.band .sub{color:#b4d4c1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px}
+.stat b{display:block;font-size:2rem;color:#7be0a5;letter-spacing:-.02em}
+.stat span{color:#b4d4c1;font-size:.93rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:600;font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.list{list-style:none;padding:0;display:grid;gap:12px;margin-top:18px}
+.list li{padding-left:30px;position:relative;color:var(--muted)}
+.list li b{color:var(--ink)}
+.list li::before{content:"✓";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);font-weight:800;font-size:.8rem;display:grid;place-items:center}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;margin-bottom:14px}
+.step h3{font-size:1.05rem;margin-bottom:6px}.step p{color:var(--muted);font-size:.94rem}
+.final{text-align:center;background:linear-gradient(160deg,#2bb468,#126a38);color:#fff;border-radius:32px;padding:56px 24px}
+.final h2{color:#fff}.final p{color:#d6f3e2;max-width:36em;margin:0 auto 26px;font-size:1.08rem}
+.final .btn.ghost{border:0}
+footer{padding:36px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px}
+.foot img{height:26px;vertical-align:middle;margin-left:6px}
+@media(max-width:900px){
+  .hero-grid,.two{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}
+  .links{display:none}.band{padding:30px 22px}
+}
+@media(max-width:560px){.grid,.steps{grid-template-columns:1fr}.hero{padding-top:44px}section{padding:52px 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap"><nav>
+    <a class="logo" href="#top"><img src="assets/corepos-icon.png" alt="">CorePOS</a>
+    <div class="links"><a href="#features">Features</a><a href="#shops">Shops</a><a href="#restaurants">Restaurants</a><a href="#how">How it works</a></div>
+    <a class="btn primary" href="#contact">Get CorePOS</a>
+  </nav></div>
+</header>
+
+<main id="top">
+<div class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="pill">Made in Pakistan · by NextCore</span>
+    <h1>The POS that <em>keeps selling</em> — even when the internet doesn’t.</h1>
+    <p class="lead">CorePOS runs on your own computer. Make bills, track stock, manage udhaar and print receipts and barcode stickers — fast, simple, and fully in Urdu.</p>
+    <div class="cta"><a class="btn primary" href="#contact">Get your product key</a><a class="btn ghost" href="#features">See what it does</a></div>
+    <p class="urdu">آپ کی دکان کے لیے آسان، تیز اور آف لائن پوائنٹ آف سیل</p>
+    <div class="ticks"><span>Works offline</span><span>Windows 7 to 11, Mac &amp; Linux</span><span>8 languages</span><span>Your data stays with you</span></div>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-top"><i></i><i></i><i></i></div>
+    <div class="mock-grid">
+      <div class="tiles">
+        <div class="tile on">Today’s sale<b>Rs 48,250</b></div>
+        <div class="tile">Bills today<b>63</b></div>
+        <div class="tile">Low stock<b>7 items</b></div>
+        <div class="tile">Udhaar to collect<b>Rs 12,400</b></div>
+      </div>
+      <div class="bill">
+        <div><span>Basmati rice 5kg</span><span>1,850</span></div>
+        <div><span>Cooking oil 3L</span><span>1,290</span></div>
+        <div><span>Tea 400g</span><span>780</span></div>
+        <div class="tot"><span>Total</span><span>Rs 3,920</span></div>
+        <div class="pay">Take payment</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <div class="head"><span class="eyebrow">Everything a shop needs</span><h2>Sell faster. Count stock. Know your profit.</h2><p class="sub">No complicated setup. Install, enter your shop name, and start billing in minutes.</p></div>
+  <div class="grid">
+    <div class="card"><div class="ic">🛒</div><h3>Fast billing</h3><p>Scan a barcode or search by name. Discounts, returns, held bills, and cash, card, JazzCash, Easypaisa or bank payments.</p></div>
+    <div class="card"><div class="ic">📦</div><h3>Stock you can trust</h3><p>Every change is written down. Low-stock alerts, stock count, and update stock right from the item.</p></div>
+    <div class="card"><div class="ic">📒</div><h3>Udhaar &amp; customers</h3><p>Keep customer accounts, receive payments, see who owes what, and reward regulars with loyalty points and offers.</p></div>
+    <div class="card"><div class="ic">🧾</div><h3>Professional receipts</h3><p>58 mm and 80 mm thermal printers, your logo and shop details, adjustable width and text size — printed straight, no dialog.</p></div>
+    <div class="card"><div class="ic">🏷️</div><h3>Barcode stickers</h3><p>Print sharp labels on sticker rolls or A4 sheets. No barcode on the item? CorePOS makes one for you.</p></div>
+    <div class="card"><div class="ic">📊</div><h3>Reports that matter</h3><p>Daily, monthly, yearly and from–to date reports with profit. Download any report or list as Excel or CSV.</p></div>
+    <div class="card"><div class="ic">⏳</div><h3>Expiry dates</h3><p>Batch and expiry for every item type. The oldest stock sells first and you’re warned before anything expires.</p></div>
+    <div class="card"><div class="ic">📥</div><h3>Import your items</h3><p>Bring your old item list from Excel or CSV. Upload a corrected file again and prices and barcodes update.</p></div>
+    <div class="card"><div class="ic">👥</div><h3>Staff &amp; permissions</h3><p>Admin, manager and cashier roles. An activity log shows who did what, and bills can only be deleted by the right people.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap"><div class="band">
+  <span class="eyebrow" style="color:#7be0a5">Built for real shops</span>
+  <h2>Offline first. Your data, on your computer.</h2>
+  <p class="sub">Internet down? Power cut recovered? CorePOS keeps working because everything is stored locally. Only the product key needs a quick online check from time to time.</p>
+  <div class="stats">
+    <div class="stat"><b>100%</b><span>works without internet for daily selling</span></div>
+    <div class="stat"><b>8</b><span>languages including Urdu, Punjabi, Sindhi &amp; Pashto</span></div>
+    <div class="stat"><b>11</b><span>business types ready out of the box</span></div>
+    <div class="stat"><b>Daily</b><span>automatic backups of your data</span></div>
+  </div>
+</div></div></section>
+
+<section id="shops"><div class="wrap two">
+  <div>
+    <span class="eyebrow">For every kind of shop</span>
+    <h2>One POS, set up for your trade.</h2>
+    <p class="sub">Pick your business type once and CorePOS prepares the right categories, units and options — then everything stays editable.</p>
+    <ul class="list">
+      <li><b>Sizes, colours &amp; variants</b> — each type with its own price, stock and barcode.</li>
+      <li><b>Serial / IMEI &amp; warranty</b> — for mobiles, electronics and vehicles.</li>
+      <li><b>Several businesses, one computer</b> — run a mart and a restaurant side by side.</li>
+      <li><b>Your brand</b> — your shop name, logo and colour all over the app and receipts.</li>
+    </ul>
+  </div>
+  <div class="chips">
+    <span class="chip">General store / Karyana</span><span class="chip">Grocery &amp; supermarket</span><span class="chip">Pharmacy &amp; medical</span>
+    <span class="chip">Clothing &amp; boutique</span><span class="chip">Shoes &amp; footwear</span><span class="chip">Mobile &amp; electronics</span>
+    <span class="chip">Hardware, sanitary &amp; paint</span><span class="chip">Cosmetics &amp; beauty</span><span class="chip">Auto parts &amp; dealers</span>
+    <span class="chip">Books &amp; stationery</span><span class="chip">Restaurant, cafe &amp; bakery</span>
+  </div>
+</div></section>
+
+<section id="restaurants"><div class="wrap">
+  <div class="head"><span class="eyebrow">Restaurants, cafes &amp; bakeries</span><h2>From the table to the kitchen to the bill.</h2><p class="sub">A dedicated restaurant mode keeps the front of house and the kitchen in step.</p></div>
+  <div class="grid">
+    <div class="card"><div class="ic">🍽️</div><h3>Orders &amp; tables</h3><p>Dine-in, takeaway and delivery. Open tables, add to a running order, and print the guest bill before payment.</p></div>
+    <div class="card"><div class="ic">👨‍🍳</div><h3>Kitchen screen &amp; slips</h3><p>Orders reach the kitchen screen or a kitchen printer, so nothing gets missed.</p></div>
+    <div class="card"><div class="ic">🛵</div><h3>Delivery &amp; riders</h3><p>Customer address, delivery charge, rider assignment and cash to collect on the slip.</p></div>
+    <div class="card"><div class="ic">📅</div><h3>Reservations &amp; waiters</h3><p>Take table bookings and track sales by waiter.</p></div>
+    <div class="card"><div class="ic">🥘</div><h3>Menu &amp; recipes</h3><p>Switch a dish on or off, offer Half / Full sizes, and track kitchen stock by recipe.</p></div>
+    <div class="card"><div class="ic">🥤</div><h3>Packed items too</h3><p>Count stock and expiry for bottled drinks, water and snacks alongside your dishes.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="head"><span class="eyebrow">Start in minutes</span><h2>How it works</h2></div>
+  <div class="steps">
+    <div class="step"><h3>Install</h3><p>One installer for Windows 7, 8, 10 and 11 (32 and 64-bit), plus Mac and Linux.</p></div>
+    <div class="step"><h3>Activate</h3><p>Enter your product key once. Your key is tied to your computer.</p></div>
+    <div class="step"><h3>Set up your shop</h3><p>Shop name, business type and your owner login. Import your items if you have a list.</p></div>
+    <div class="step"><h3>Start selling</h3><p>Scan, bill, print. Reports and backups take care of themselves.</p></div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap"><div class="final">
+  <h2>Ready to run your shop on CorePOS?</h2>
+  <p>Get a product key and a quick walkthrough from the NextCore team. We’ll help you set up and import your items.</p>
+  <div class="cta" style="justify-content:center">
+    <a class="btn ghost" href="mailto:info@nextcore.com.pk?subject=CorePOS%20product%20key">Email info@nextcore.com.pk</a>
+    <a class="btn ghost" href="https://nextcore.com.pk">nextcore.com.pk</a>
+  </div>
+</div></div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <span>© <span id="y">2026</span> CorePOS — software by <img src="assets/nextcore-logo.png" alt="NextCore"></span>
+  <span>nextcore.com.pk · info@nextcore.com.pk</span>
+</div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
